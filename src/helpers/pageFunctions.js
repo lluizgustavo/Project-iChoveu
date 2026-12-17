@@ -1,4 +1,4 @@
-import { searchCities } from './weatherAPI';
+import { searchCities, getWeatherByCity } from './weatherAPI';
 
 /**
  * Cria um elemento HTML com as informações passadas
@@ -110,12 +110,32 @@ export function createCityElement(cityInfo) {
 /**
  * Lida com o evento de submit do formulário de busca
  */
-export function handleSearch(event) {
+export async function handleSearch(event) {
   event.preventDefault();
   clearChildrenById('cities');
 
   const searchInput = document.getElementById('search-input');
   const searchValue = searchInput.value;
-  searchCities(searchValue);
-  // seu código aqui
+  
+  const cities = await searchCities(searchValue);
+  if (!cities) return;
+
+  const weatherList = await Promise.all(
+    cities.map((city) => getWeatherByCity(city.url))
+  )
+  
+  const citiesList = document.getElementById('cities')
+  cities.forEach((city, index) => {
+    const weather = weatherList[index];
+    if (!weather) return;
+
+    const cityElement = createCityElement({
+      name: city.name,
+      country: city.country,
+      url: city.url,
+      ...weather
+    })   
+    citiesList.appendChild(cityElement)
+  })
+  
 }
