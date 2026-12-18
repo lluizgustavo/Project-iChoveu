@@ -1,4 +1,4 @@
-import { searchCities, getWeatherByCity } from './weatherAPI';
+import { searchCities, getWeatherByCity, getWeatherForecastBy7Days } from './weatherAPI';
 
 /**
  * Cria um elemento HTML com as informações passadas
@@ -77,7 +77,7 @@ export function showForecast(forecastList) {
  * Recebe um objeto com as informações de uma cidade e retorna um elemento HTML
  */
 export function createCityElement(cityInfo) {
-  const { name, country, temp, condition, icon /* , url */ } = cityInfo;
+  const { name, country, temp, condition, icon , url } = cityInfo;
 
   const cityElement = createElement('li', 'city');
 
@@ -93,6 +93,14 @@ export function createCityElement(cityInfo) {
   const tempContainer = createElement('div', 'city-temp-container');
   tempContainer.appendChild(conditionElement);
   tempContainer.appendChild(tempElement);
+  
+  const forecastButton = createElement('button', 'forecast-button', "Ver previsão")
+  tempContainer.appendChild(forecastButton)
+
+  forecastButton.addEventListener('click', async () => {
+    const forecast = await getWeatherForecastBy7Days(url)
+    showForecast(forecast)
+  })
 
   const iconElement = createElement('img', 'condition-icon');
   iconElement.src = icon.replace('64x64', '128x128');
@@ -103,6 +111,7 @@ export function createCityElement(cityInfo) {
 
   cityElement.appendChild(headingElement);
   cityElement.appendChild(infoContainer);
+
 
   return cityElement;
 }

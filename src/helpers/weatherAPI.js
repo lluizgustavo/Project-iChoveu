@@ -5,7 +5,7 @@ export const searchCities = async (term) => {
         const response = await fetch(`http://api.weatherapi.com/v1/search.json?lang=pt&key=${import.meta.env.VITE_TOKEN}&q=${term}`)
         if (!response.ok) throw new Error('City not found!')
         const data = await response.json()
-        console.log(data)
+        // console.log(data)
         return data
     }
     catch (error) {
@@ -21,7 +21,6 @@ export const searchCities = async (term) => {
 export const getWeatherByCity = async (cityURL) => {
 //   seu código aqui
     try {
-        console.log('getWeatherByCity chamada com:', cityURL)
         const response = await fetch(`http://api.weatherapi.com/v1/current.json?lang=pt&key=${import.meta.env.VITE_TOKEN}&q=${cityURL}`)
         if (!response.ok) throw new Error ('URL not found!')
         const data = await response.json();
@@ -39,3 +38,25 @@ export const getWeatherByCity = async (cityURL) => {
         })
     }
 };
+
+export const getWeatherForecastBy7Days = async (cityURL) => {
+    try {
+        const response = await fetch(`http://api.weatherapi.com/v1/forecast.json?lang=pt&key=${import.meta.env.VITE_TOKEN}&q=${cityURL}&days=7`)
+        if (!response.ok) throw new Error ('Weather forecast not found.')
+
+        const data = await response.json() 
+        const dataFormated = data.forecast.forecastday.map((item) => ({
+            date: item.date,
+            maxTemp: item.day.maxtemp_c,
+            minTemp: item.day.mintemp_c,
+            condition: item.day.condition.text,
+            icon: item.day.condition.icon,
+        }))
+        return dataFormated;
+    }
+    catch (error) {
+        console.log(error.message)
+    }
+}
+
+getWeatherForecastBy7Days('recife-pernambuco-brazil');
